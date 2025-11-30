@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>7,000-Year Timeline in Jewish Thought</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    /* ---------- Base page styles ---------- */
+    :root{
+      --bg: #faf5e9;        /* parchment-ish background */
+      --ink: #2b211a;       /* main text */
+      --ink-soft:#534439;
+      --card: #fffdf8;
+      --axis: #b89a74;
+      --axis-soft:#d4b690;
+      --millennia-a:#f4e2c5;
+      --millennia-b:#ecd7bb;
+      --messianic:#dfe8be;
+      --olamhaba:#e5f0ff;
+      --event:#85502c;
+      --event-yeshua:#5b618a;
+      --event-temple:#8d4a3a;
+      --current:#c63b3b;
+      --radius:18px;
+      --shadow:0 12px 30px rgba(0,0,0,.12);
+    }
+
+    *{box-sizing:border-box;}
+
+    body{
+      margin:0;
+      padding:2.5rem 1.2rem 3rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #fffdf7 0%, var(--bg) 60%, #f0e3d2 100%);
+      color:var(--ink);
+      line-height:1.6;
+    }
+
+    main{
+      max-width:1120px;
+      margin:0 auto;
+    }
+
+    h1{
+      font-size:2.1rem;
+      letter-spacing:0.03em;
+      text-align:center;
+      margin:0 0 .35rem;
+    }
+
+    .subtitle{
+      text-align:center;
+      font-size:0.98rem;
+      color:var(--ink-soft);
+      margin-bottom:1.75rem;
+    }
+
+    /* ---------- Layout: diagram + legend ---------- */
+    .layout{
+      display:flex;
+      flex-wrap:wrap;
+      gap:1.5rem;
+      align-items:flex-start;
+      justify-content:center;
+    }
+
+    .diagram-card{
+      flex: 1 1 620px;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:1.4rem 1.4rem 1.6rem;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .diagram-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(255,255,255,.8) 0, transparent 55%),
+        radial-gradient(circle at 85% 110%, rgba(255,255,255,.7) 0, transparent 55%);
+      opacity:.7;
+      pointer-events:none;
+    }
+
+    .legend{
+      flex: 0 1 260px;
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:1rem 1.2rem 1.1rem;
+      font-size:0.9rem;
+      position:relative;
+    }
+
+    .legend h2{
+      margin:0 0 .6rem;
+      font-size:1.05rem;
+      letter-spacing:.03em;
+    }
+
+    .legend-list{
+      list-style:none;
+      padding:0;
+      margin:0 0 .6rem;
+    }
+
+    .legend-list li{
+      display:flex;
+      align-items:flex-start;
+      gap:.5rem;
+      margin-bottom:.4rem;
+    }
+
+    .swatch{
+      width:14px;
+      height:14px;
+      border-radius:999px;
+      margin-top:.25rem;
+      flex:none;
+      border:1px solid rgba(0,0,0,.08);
+    }
+
+    .swatch.millennia{background:linear-gradient(135deg,var(--millennia-a),var(--millennia-b));}
+    .swatch.messianic{background:var(--messianic);}
+    .swatch.olamhaba{background:var(--olamhaba);}
+    .swatch.event{background:var(--event);}
+    .swatch.current{background:var(--current);}
+
+    .note{
+      font-size:0.82rem;
+      color:var(--ink-soft);
+      border-top:1px dashed rgba(0,0,0,.12);
+      padding-top:.45rem;
+      margin-top:.4rem;
+    }
+
+    /* ---------- Millennium bands ---------- */
+    /* This row shows the 6 millennia + Messianic Era as broad bands */
+    .bands-title{
+      font-size:.88rem;
+      text-transform:uppercase;
+      letter-spacing:.14em;
+      color:var(--ink-soft);
+      margin:0 0 .5rem;
+    }
+
+    .bands-row{
+      display:flex;
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,.08);
+      margin-bottom:1.2rem;
+      position:relative;
+      z-index:1;
+      background:#f6ead8;
+    }
+
+    .band{
+      flex:1;
+      padding:.45rem .55rem;
+      font-size:0.78rem;
+      text-align:center;
+      line-height:1.3;
+      border-right:1px solid rgba(255,255,255,.7);
+    }
+
+    .band:nth-child(odd){
+      background:var(--millennia-a);
+    }
+    .band:nth-child(even){
+      background:var(--millennia-b);
+    }
+
+    .band:last-child{
+      border-right:none;
+      background:var(--messianic);
+      font-weight:600;
+    }
+
+    .band span{
+      display:block;
+    }
+
+    .band .band-label{
+      font-weight:600;
+      font-size:.8rem;
+    }
+
+    .band .band-range{
+      font-size:.76rem;
+      opacity:.8;
+    }
+
+    /* ---------- Timeline axis & events ---------- */
+    .timeline-wrapper{
+      margin-top:.4rem;
+      position:relative;
+      z-index:1;
+    }
+
+    /* Horizontal scroll for smaller screens */
+    .timeline-scroll{
+      overflow-x:auto;
+      padding-bottom:.75rem;
+      margin-bottom:.45rem;
+    }
+
+    .timeline-scroll-inner{
+      min-width:720px;     /* ensures a wide diagram on big screens */
+      max-width:1000px;
+      margin:0 auto;
+      padding:0 .4rem;
+    }
+
+    .timeline-axis{
+      position:relative;
+      height:160px;
+      margin:0.4rem 0 0.6rem;
+    }
+
+    .axis-line{
+      position:absolute;
+      left:0;
+      right:0;
+      top:50%;
+      height:4px;
+      background:linear-gradient(90deg,var(--axis-soft),var(--axis));
+      border-radius:999px;
+      box-shadow:0 0 0 1px rgba(0,0,0,.03);
+    }
+
+    /* Messianic Era band overlay along the axis (6001–7000) */
+    .messianic-band{
+      position:absolute;
+      top:50%;
+      height:20px;
+      transform:translateY(-50%);
+      left:calc(6001 / 7000 * 100%);
+      width:calc((7000 - 6001) / 7000 * 100%);
+      background:var(--messianic);
+      opacity:.65;
+      border-radius:999px;
+      box-shadow:0 0 0 1px rgba(0,0,0,.06);
+    }
+
+    .messianic-band-label{
+      position:absolute;
+      top:calc(50% - 20px);
+      left:calc(6001 / 7000 * 100%);
+      transform:translateX(-10%);
+      font-size:0.78rem;
+      color:var(--ink-soft);
+      background:rgba(255,253,248,.9);
+      padding:2px 6px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.04);
+      backdrop-filter:blur(3px);
+      white-space:nowrap;
+    }
+
+    /* Tick labels for each 1000-year block */
+    .ticks{
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      font-size:0.7rem;
+      color:var(--ink-soft);
+    }
+
+    .tick{
+      position:absolute;
+      transform:translateX(-50%);
+      text-align:center;
+      white-space:nowrap;
+    }
+
+    .tick-line{
+      width:1px;
+      height:10px;
+      margin:0 auto 2px;
+      background:rgba(0,0,0,.28);
+    }
+
+    /* Event markers */
+    .event{
+      position:absolute;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:var(--event);
+      border:2px solid #fff;
+      box-shadow:0 0 0 1px rgba(0,0,0,.15);
+    }
+
+    .event--top{
+      bottom:50%;
+      transform:translate(-50%, 6px);
+    }
+
+    .event--bottom{
+      top:50%;
+      transform:translate(-50%, -6px);
+    }
+
+    .event-label{
+      position:absolute;
+      font-size:0.78rem;
+      max-width:140px;
+      background:rgba(255,253,248,.94);
+      padding:3px 7px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 3px 8px rgba(0,0,0,.08);
+      white-space:normal;
+    }
+
+    .event--top .event-label{
+      bottom:100%;
+      left:50%;
+      transform:translate(-50%, -6px);
+    }
+
+    .event--bottom .event-label{
+      top:100%;
+      left:50%;
+      transform:translate(-50%, 6px);
+    }
+
+    .event--temple{
+      background:var(--event-temple);
+    }
+    .event--yeshua{
+      background:var(--event-yeshua);
+    }
+
+    /* Current year marker (5786) */
+    .current-marker{
+      position:absolute;
+      width:14px;
+      height:14px;
+      border-radius:50%;
+      background:var(--current);
+      border:2px solid #fff;
+      box-shadow:0 0 0 2px rgba(198,59,59,.45);
+    }
+
+    .current-marker::after{
+      content:"";
+      position:absolute;
+      inset:-6px;
+      border-radius:inherit;
+      border:1px solid rgba(198,59,59,.45);
+      animation:pulse 2s infinite;
+    }
+
+    .current-label{
+      position:absolute;
+      top:calc(50% - 52px);
+      left:50%;
+      transform:translate(-50%, -100%);
+      background:#fffdf8;
+      padding:4px 9px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.06);
+      font-size:0.8rem;
+      font-weight:600;
+      white-space:nowrap;
+      box-shadow:0 3px 8px rgba(0,0,0,.1);
+    }
+
+    @keyframes pulse{
+      0%{transform:scale(1);opacity:.7;}
+      50%{transform:scale(1.18);opacity:.1;}
+      100%{transform:scale(1);opacity:.7;}
+    }
+
+    /* ---------- Olam HaBa section ---------- */
+    .olam-wrapper{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:.7rem;
+      font-size:.86rem;
+      margin-top:.2rem;
+    }
+
+    .olam-label{
+      opacity:.8;
+    }
+
+    .olam-pill{
+      padding:.4rem .9rem;
+      border-radius:999px;
+      background:linear-gradient(135deg,#eff5ff,var(--olamhaba));
+      border:1px solid rgba(0,0,0,.05);
+      box-shadow:0 8px 20px rgba(155,180,215,.45);
+      font-size:.86rem;
+      display:flex;
+      align-items:center;
+      gap:.35rem;
+      white-space:nowrap;
+    }
+
+    .olam-pill span{
+      font-weight:600;
+    }
+
+    .olam-glow{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:radial-gradient(circle, #ffffff 0, #c1d6ff 60%, #7e9bdc 100%);
+      box-shadow:0 0 10px rgba(112,142,210,.8);
+      flex:none;
+    }
+
+    /* ---------- Footnote ---------- */
+    .caption{
+      font-size:0.78rem;
+      color:var(--ink-soft);
+      margin-top:.2rem;
+      text-align:center;
+    }
+
+    /* ---------- Responsive tweaks ---------- */
+    @media (max-width:900px){
+      body{
+        padding-top:1.8rem;
+      }
+      .layout{
+        gap:1rem;
+      }
+      .diagram-card{
+        padding:1.1rem 1rem 1.3rem;
+      }
+      .legend{
+        max-width:520px;
+        margin:0 auto;
+      }
+    }
+
+    @media (max-width:600px){
+      h1{
+        font-size:1.7rem;
+      }
+      .subtitle{
+        font-size:0.9rem;
+      }
+      .bands-row{
+        font-size:0.74rem;
+      }
+      .timeline-scroll-inner{
+        min-width:640px;
+      }
+      .current-label{
+        font-size:0.76rem;
+      }
+      .event-label{
+        font-size:0.74rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>7,000-Year Timeline in Jewish Thought</h1>
+    <p class="subtitle">
+      A schematic overview of world history from Creation to Olam HaBa.<br />
+      <strong>We are currently in year 5786 (late Sixth Millennium).</strong>
+    </p>
+  </header>
+
+  <section class="layout" aria-label="Timeline with legend">
+    <!-- ---------- Main diagram card (timeline + bands) ---------- -->
+    <section class="diagram-card" aria-label="7,000-year timeline diagram">
+      <!-- Millennium & Messianic bands -->
+      <p class="bands-title" aria-hidden="true">Millennia as “Days”</p>
+      <div class="bands-row">
+        <div class="band">
+          <span class="band-label">Day 1</span>
+          <span class="band-range">First Millennium<br>0–1000</span>
+        </div>
+        <div class="band">
+          <span class="band-label">Day 2</span>
+          <span class="band-range">Second Millennium<br>1001–2000</span>
+        </div>
+        <div class="band">
+          <span class="band-label">Day 3</span>
+          <span class="band-range">Third Millennium<br>2001–3000</span>
+        </div>
+        <div class="band">
+          <span class="band-label">Day 4</span>
+          <span class="band-range">Fourth Millennium<br>3001–4000</span>
+        </div>
+        <div class="band">
+          <span class="band-label">Day 5</span>
+          <span class="band-range">Fifth Millennium<br>4001–5000</span>
+        </div>
+        <div class="band">
+          <span class="band-label">Day 6</span>
+          <span class="band-range">Sixth Millennium<br>5001–6000</span>
+        </div>
+        <div class="band" aria-label="Messianic Era from 6001 to 7000">
+          <span class="band-label">Day 7</span>
+          <span class="band-range">Messianic Era<br>6001–7000</span>
+        </div>
+      </div>
+
+      <!-- ---------- Timeline axis with events & current year ---------- -->
+      <div class="timeline-wrapper">
+        <div class="timeline-scroll" aria-label="Scrollable 7,000-year axis">
+          <div class="timeline-scroll-inner">
+            <div class="timeline-axis" role="img"
+                 aria-label="Horizontal timeline from year 0 to 7000 with major events and current year 5786 marked">
+              <div class="axis-line"></div>
+
+              <!-- Messianic Era band along axis (6001–7000) -->
+              <div class="messianic-band" aria-hidden="true"></div>
+              <div class="messianic-band-label">
+                Messianic Era &bull; 6001–7000
+              </div>
+
+              <!-- ---------- Key events configured here ---------- -->
+              <!-- Birth of Avraham ~ 1948 -->
+              <div class="event event--top"
+                   style="left: calc(1948 / 7000 * 100%);"
+                   aria-label="Birth of Avraham, around year 1948">
+                <div class="event-label">
+                  Birth of Avraham<br><span style="opacity:.7;">c. 1948</span>
+                </div>
+              </div>
+
+              <!-- Birth of Moshe ~ 2368 -->
+              <div class="event event--bottom"
+                   style="left: calc(2368 / 7000 * 100%);"
+                   aria-label="Birth of Moshe, around year 2368">
+                <div class="event-label">
+                  Birth of Moshe<br><span style="opacity:.7;">c. 2368</span>
+                </div>
+              </div>
+
+              <!-- Birth of David HaMelech ~ 2854 -->
+              <div class="event event--top"
+                   style="left: calc(2854 / 7000 * 100%);"
+                   aria-label="Birth of David HaMelech, around year 2854">
+                <div class="event-label">
+                  Birth of David HaMelech<br><span style="opacity:.7;">c. 2854</span>
+                </div>
+              </div>
+
+              <!-- First Temple constructed ~ 2928 -->
+              <div class="event event--bottom event--temple"
+                   style="left: calc(2928 / 7000 * 100%);"
+                   aria-label="Construction of the First Temple, around year 2928">
+                <div class="event-label">
+                  First Temple built<br><span style="opacity:.7;">c. 2928</span>
+                </div>
+              </div>
+
+              <!-- First Temple destroyed ~ 3338 -->
+              <div class="event event--top event--temple"
+                   style="left: calc(3338 / 7000 * 100%);"
+                   aria-label="Destruction of the First Temple, around year 3338">
+                <div class="event-label">
+                  First Temple destroyed<br><span style="opacity:.7;">c. 3338</span>
+                </div>
+              </div>
+
+              <!-- Second Temple constructed ~ 3408 -->
+              <div class="event event--bottom event--temple"
+                   style="left: calc(3408 / 7000 * 100%);"
+                   aria-label="Construction of the Second Temple, around year 3408">
+                <div class="event-label">
+                  Second Temple built<br><span style="opacity:.7;">c. 3408</span>
+                </div>
+              </div>
+
+              <!-- Birth of Yeshua ~ 3760 -->
+              <div class="event event--top event--yeshua"
+                   style="left: calc(3760 / 7000 * 100%);"
+                   aria-label="Birth of Yeshua, around year 3760">
+                <div class="event-label">
+                  Birth of Yeshua<br><span style="opacity:.7;">c. 3760</span>
+                </div>
+              </div>
+
+              <!-- Second Temple destroyed ~ 3828 -->
+              <div class="event event--bottom event--temple"
+                   style="left: calc(3828 / 7000 * 100%);"
+                   aria-label="Destruction of the Second Temple, around year 3828">
+                <div class="event-label">
+                  Second Temple destroyed<br><span style="opacity:.7;">c. 3828</span>
+                </div>
+              </div>
+
+              <!-- ---------- Current year marker defined here (5786) ---------- -->
+              <div class="current-marker event--bottom"
+                   style="left: calc(5786 / 7000 * 100%);"
+                   aria-label="We are here, year 5786">
+              </div>
+              <div class="current
